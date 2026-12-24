@@ -333,7 +333,7 @@ applyScaling <- function(base, ci, scaling, constant) {
     if (max(scaled[!is.na(scaled)]) > 1.0 || min(scaled[!is.na(scaled)]) < 0) {
       warning(paste0('Chosen constant value for constant scaling made noise ',
         'of classification image exceed possible intensity range ',
-        'of pixels (<0 or >1). Choose a lower value, or clipping ',
+        'of pixels (<0 or >1). Choose a higher value, or clipping ',
         'will occur.'
       ))
     }

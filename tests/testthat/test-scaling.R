@@ -53,6 +53,21 @@ test_that("scaling = 'constant' warns when the constant is too small to avoid cl
   )
 })
 
+test_that("following the clipping warning's advice reduces clipping, then stops the warning", {
+  f <- make_ci_fixture()
+  too_small <- max(abs(ci_with_scaling(f, scaling = "none")$ci)) / 2
+  clipped <- function(k) {
+    scaled <- suppressWarnings(ci_with_scaling(f, scaling = "constant", scaling_constant = k))$scaled
+    mean(scaled < 0 | scaled > 1)
+  }
+
+  expect_warning(ci_with_scaling(f, scaling = "constant", scaling_constant = too_small),
+                 "Choose a higher value")
+  expect_gt(clipped(too_small / 2), clipped(too_small))
+  expect_gt(clipped(too_small), 0)
+  expect_no_warning(ci_with_scaling(f, scaling = "constant", scaling_constant = too_small * 2.01))
+})
+
 test_that("scaling = 'matched' matches the intensity range of the base image", {
   f <- make_ci_fixture()
   res <- ci_with_scaling(f, scaling = "matched")

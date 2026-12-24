@@ -8,6 +8,8 @@
 
 - **`batchGenerateCI()` and `batchGenerateCI2IFC()` now name a `by` or `stimuli` column that is not in `data`.** A misspelled `by` stopped with "must have 'max' > 'min'", and a misspelled `stimuli` with a message about factors and characters. Both now get the message `responses` already had, before anything is computed.
 
+- **The clipping warning of `scaling = "constant"` now gives the right advice.** It said to choose a lower constant, which clips more. It now says to choose a higher one, as `?generateCI` does. If you lowered `scaling_constant` because of this warning, the PNGs are clipped more than before you did; `$ci` and InfoVal are unaffected.
+
 # rcicr 1.6.1 (2026-11-10)
 
 ## Bug fixes
