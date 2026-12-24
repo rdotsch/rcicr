@@ -20,7 +20,7 @@ computeInfoVal2IFC(
 
 \item{rdata}{Path to the \code{.Rdata} file written when the stimuli were generated. It holds the contrast parameters of every stimulus and, once computed, the reference distribution (see \code{\link{generateReferenceDistribution2IFC}}).}
 
-\item{iter}{Number of simulated classification images in the reference distribution. Used only when the reference distribution has to be simulated.}
+\item{iter}{Number of simulated classification images in the reference distribution. Used only when the reference distribution has to be simulated. If you pass \code{iter} and the stored reference has fewer iterations, a message says so and the stored one is still used; \code{force_gen_ref_dist = TRUE} builds a new one.}
 
 \item{force_gen_ref_dist}{Boolean: simulate the reference distribution again even if the \code{rdata} file already holds one (default: \code{FALSE}).}
 

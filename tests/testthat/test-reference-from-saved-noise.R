@@ -1158,7 +1158,9 @@ test_that("both public refresh paths restore RNG state on success and failure", 
         if (fail) {
           expect_error(call(), "regeneration failed after drawing")
         } else {
-          expect_message(call(), NA)
+          messages <- testthat::capture_messages(call())
+          expect_length(messages, 1)
+          expect_match(messages, "iter = 99 was requested")
         }
         expect_identical(exists(".Random.seed", envir = globalenv(), inherits = FALSE), has_seed)
         if (has_seed) expect_identical(get(".Random.seed", envir = globalenv()), before)

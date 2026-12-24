@@ -4,6 +4,10 @@
 
 - **A masked quick z-map is no longer inflated.** `generateCI(mask = , zmap = TRUE)` with the default `zmapmethod = "quick"` standardised the blurred classification image over all pixels, counting the masked ones as 0. That made every z value in the kept region larger by about 1 / sqrt(share of pixels kept), twice as large when a quarter of the image is kept, so pure noise could cross the threshold. It now standardises over the kept pixels only, and masked pixels are `NA` in `$zmap`, as they are in `$ci` and in the t-test z-map. If you made masked quick z-maps with rcicr 1.6.1 or earlier, compute them again; expect fewer pixels above the threshold. Unmasked z-maps, t-test z-maps and classification images do not change. (#429)
 
+## New features
+
+- **`computeInfoVal2IFC()` and `batchComputeInfoVal2IFC()` now say when a stored reference has fewer iterations than the `iter` you passed.** A reference stored in the stimulus file is reused whatever `iter` says, so `iter = 10000` could return an InfoVal from a 100-iteration reference, with only the printed count to show it. The stored reference is still used and no InfoVal changes; `force_gen_ref_dist = TRUE` replaces it. Calls that leave `iter` at its default get no message.
+
 ## Bug fixes
 
 - **`batchGenerateCI()` and `batchGenerateCI2IFC()` now name a `by` or `stimuli` column that is not in `data`.** A misspelled `by` stopped with "must have 'max' > 'min'", and a misspelled `stimuli` with a message about factors and characters. Both now get the message `responses` already had, before anything is computed.

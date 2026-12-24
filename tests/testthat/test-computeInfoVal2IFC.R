@@ -52,3 +52,33 @@ test_that("response_seed regenerates the null even when the .Rdata already has o
   expect_identical(after$reference_norms, cached$reference_norms)
   expect_equal(computeInfoVal2IFC(target_ci = target_ci, rdata = rdata_path), iv_cached)
 })
+
+test_that("an explicit iter above a stored reference's count is reported, and the score kept", {
+  rdata <- make_fixture_rdata(withr::local_tempdir(), n_trials = 6)
+  seed_reference_norms(rdata, n = 50)
+  ci <- list(ci = matrix(withr::with_seed(2, rnorm(32 * 32)), 32, 32))
+  fewer <- "iter = 10000 was requested, but the reference used has fewer iterations, the number stored in the file \\(50\\)"
+  score <- function(f, ...) {
+    utils::capture.output(value <- f(..., rdata = rdata))
+    unname(value)
+  }
+
+  expect_no_message(default <- score(computeInfoVal2IFC, ci))
+  expect_message(asked <- score(computeInfoVal2IFC, ci, iter = 10000), fewer)
+  expect_identical(asked, default)
+  expect_no_message(score(computeInfoVal2IFC, ci, iter = 50))
+  expect_no_message(score(computeInfoVal2IFC, ci, iter = NULL))
+
+  expect_no_message(score(batchComputeInfoVal2IFC, list(ci, ci)))
+  expect_length(testthat::capture_messages(
+    batch <- score(batchComputeInfoVal2IFC, list(ci, ci), iter = 10000)
+  ), 1)
+  expect_identical(batch, c(default, default))
+  expect_message(score(batchComputeInfoVal2IFC, list(ci, ci), iter = 10000), fewer)
+
+  # A forced rebuild has the requested count, so there is nothing to report.
+  rebuilt <- testthat::capture_messages(suppressWarnings(
+    score(computeInfoVal2IFC, ci, iter = 60, force_gen_ref_dist = TRUE)
+  ))
+  expect_false(any(grepl("fewer iterations", rebuilt)))
+})
