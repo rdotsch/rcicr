@@ -10,6 +10,8 @@
 
 - **The clipping warning of `scaling = "constant"` now gives the right advice.** It said to choose a lower constant, which clips more. It now says to choose a higher one, as `?generateCI` does. If you lowered `scaling_constant` because of this warning, the PNGs are clipped more than before you did; `$ci` and InfoVal are unaffected.
 
+- **`vignette("getting-started")` now shows the classification image upright.** Its plotting code turned the image a quarter turn, which the random-noise base image hid. If you copied that code, only your plot was turned; the PNGs rcicr writes were always upright.
+
 # rcicr 1.6.1 (2026-11-10)
 
 ## Bug fixes
