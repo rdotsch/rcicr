@@ -1,4 +1,4 @@
-# rcicr (development version)
+# rcicr 1.7.0 (2026-12-25)
 
 ## Reproducibility impact
 
@@ -6,15 +6,15 @@
 
 ## New features
 
-- **`computeInfoVal2IFC()` and `batchComputeInfoVal2IFC()` now say when a stored reference has fewer iterations than the `iter` you passed.** A reference stored in the stimulus file is reused whatever `iter` says, so `iter = 10000` could return an InfoVal from a 100-iteration reference, with only the printed count to show it. The stored reference is still used and no InfoVal changes; `force_gen_ref_dist = TRUE` replaces it. Calls that leave `iter` at its default get no message.
+- **`computeInfoVal2IFC()` and `batchComputeInfoVal2IFC()` now say when a stored reference has fewer iterations than the `iter` you passed.** A reference stored in the stimulus file is reused whatever `iter` says, so `iter = 10000` could return an InfoVal from a 100-iteration reference, with only the printed count to show it. The stored reference is still used and no InfoVal changes; `force_gen_ref_dist = TRUE` replaces it. Calls that leave `iter` at its default get no message. (#433)
 
 ## Bug fixes
 
-- **`batchGenerateCI()` and `batchGenerateCI2IFC()` now name a `by` or `stimuli` column that is not in `data`.** A misspelled `by` stopped with "must have 'max' > 'min'", and a misspelled `stimuli` with a message about factors and characters. Both now get the message `responses` already had, before anything is computed.
+- **`batchGenerateCI()` and `batchGenerateCI2IFC()` now name a `by` or `stimuli` column that is not in `data`.** A misspelled `by` stopped with "must have 'max' > 'min'", and a misspelled `stimuli` with a message about factors and characters. Both now get the message `responses` already had, before anything is computed. (#433)
 
-- **The clipping warning of `scaling = "constant"` now gives the right advice.** It said to choose a lower constant, which clips more. It now says to choose a higher one, as `?generateCI` does. If you lowered `scaling_constant` because of this warning, the PNGs are clipped more than before you did; `$ci` and InfoVal are unaffected.
+- **The clipping warning of `scaling = "constant"` now gives the right advice.** It said to choose a lower constant, which clips more. It now says to choose a higher one, as `?generateCI` does. If you lowered `scaling_constant` because of this warning, the PNGs are clipped more than before you did; `$ci` and InfoVal are unaffected. (#433)
 
-- **`vignette("getting-started")` now shows the classification image upright.** Its plotting code turned the image a quarter turn, which the random-noise base image hid. If you copied that code, only your plot was turned; the PNGs rcicr writes were always upright.
+- **`vignette("getting-started")` now shows the classification image upright.** Its plotting code turned the image a quarter turn, which the random-noise base image hid. If you copied that code, only your plot was turned; the PNGs rcicr writes were always upright. (#433)
 
 # rcicr 1.6.1 (2026-11-10)
 
