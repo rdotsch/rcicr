@@ -1,6 +1,6 @@
 # Changelog
 
-## rcicr (development version)
+## rcicr 1.7.0 (2026-12-25)
 
 ### Reproducibility impact
 
@@ -30,6 +30,7 @@
   stored reference is still used and no InfoVal changes;
   `force_gen_ref_dist = TRUE` replaces it. Calls that leave `iter` at
   its default get no message.
+  ([\#433](https://github.com/rdotsch/rcicr/issues/433))
 
 ### Bug fixes
 
@@ -40,7 +41,7 @@
   misspelled `by` stopped with “must have ‘max’ \> ‘min’”, and a
   misspelled `stimuli` with a message about factors and characters. Both
   now get the message `responses` already had, before anything is
-  computed.
+  computed. ([\#433](https://github.com/rdotsch/rcicr/issues/433))
 
 - **The clipping warning of `scaling = "constant"` now gives the right
   advice.** It said to choose a lower constant, which clips more. It now
@@ -48,13 +49,14 @@
   [`?generateCI`](https://rdotsch.github.io/rcicr/reference/generateCI.md)
   does. If you lowered `scaling_constant` because of this warning, the
   PNGs are clipped more than before you did; `$ci` and InfoVal are
-  unaffected.
+  unaffected. ([\#433](https://github.com/rdotsch/rcicr/issues/433))
 
 - **[`vignette("getting-started")`](https://rdotsch.github.io/rcicr/articles/getting-started.md)
   now shows the classification image upright.** Its plotting code turned
   the image a quarter turn, which the random-noise base image hid. If
   you copied that code, only your plot was turned; the PNGs rcicr writes
   were always upright.
+  ([\#433](https://github.com/rdotsch/rcicr/issues/433))
 
 ## rcicr 1.6.1 (2026-11-10)
 
