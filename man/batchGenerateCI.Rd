@@ -23,7 +23,7 @@ batchGenerateCI(
 \arguments{
 \item{data}{Data frame with one row per trial.}
 
-\item{by}{Name of the column that splits the data into units, such as participants or conditions. One CI is computed per unit.}
+\item{by}{Name of the column that splits the data into units, such as participants or conditions. One CI is computed per unit. Rows with no value in this column are left out, and a message says how many.}
 
 \item{stimuli}{Name of the column holding the stimulus numbers of the presented stimuli.}
 
