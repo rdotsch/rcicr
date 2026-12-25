@@ -149,3 +149,21 @@ test_that("nested participants under the default 'autoscale' scale the averaged 
   expect_identical(pixels(nested), pixels(expected))
   expect_identical(attr(nested$base_cond_a, "scaling")$method, "autoscale")
 })
+
+test_that("a by, stimuli or responses column that is not in data stops before any CI", {
+  rdata <- make_fixture_rdata(withr::local_tempdir(), n_trials = 8)
+  local_mocked_bindings(generateCI = function(...) stop("a CI was computed"))
+  columns <- list(by = "cond", stimuli = "stim", responses = "resp")
+  for (f in list(batchGenerateCI, batchGenerateCI2IFC)) {
+    call <- function(columns) {
+      do.call(f, c(list(batch_data(), baseimage = "base", rdata = rdata, save_as_png = FALSE),
+                   columns))
+    }
+    for (argument in names(columns)) {
+      expect_error(call(utils::modifyList(columns, stats::setNames(list("typo"), argument))),
+                   paste0(argument, " must name one column of data; 'typo' is not one"))
+    }
+    expect_error(call(columns), "a CI was computed")
+    expect_error(call(list(by = 1, stimuli = 3, responses = 4)), "a CI was computed")
+  }
+})

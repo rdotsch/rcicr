@@ -58,7 +58,7 @@
 #' @importFrom stats mad median
 #' @param target_ci A classification image, as the list returned by \code{\link{generateCI}}.
 #' @param rdata Path to the \code{.Rdata} file written when the stimuli were generated. It holds the contrast parameters of every stimulus and, once computed, the reference distribution (see \code{\link{generateReferenceDistribution2IFC}}).
-#' @param iter Number of simulated classification images in the reference distribution. Used only when the reference distribution has to be simulated.
+#' @param iter Number of simulated classification images in the reference distribution. Used only when the reference distribution has to be simulated. If you pass \code{iter} and the stored reference has fewer iterations, a message says so and the stored one is still used; \code{force_gen_ref_dist = TRUE} builds a new one.
 #' @param force_gen_ref_dist Boolean: simulate the reference distribution again even if the \code{rdata} file already holds one (default: \code{FALSE}).
 #' @param response_seed Optional seed for the simulated random responses behind the reference
 #' distribution. The default, \code{NULL}, uses the reference distribution stored in the
@@ -132,6 +132,8 @@ computeInfoVal2IFC <- function(target_ci, rdata, iter = 10000, force_gen_ref_dis
   } else {
     sharedReference(rdata, iter, force_gen_ref_dist, response_seed, reference_method, report)
   }
+
+  if (!missing(iter)) reportFewerIterations(reference$iter, iter)
 
   cinorm <- ciNorm(target_ci)
   info_val <- (cinorm - reference$median) / reference$mad

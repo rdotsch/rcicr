@@ -107,6 +107,7 @@ batchComputeInfoVal2IFC <- function(target_cis, rdata, iter = 10000, force_gen_r
   reportBatchTrialDesign(issues, labels)
 
   info_vals <- numeric(n)
+  iterations <- numeric()
   quiet <- function(n_trials, reference_stimuli) NULL
   for (members in groups) {
     ids <- canonical[[members[1]]]
@@ -120,6 +121,7 @@ batchComputeInfoVal2IFC <- function(target_cis, rdata, iter = 10000, force_gen_r
     } else {
       sharedReference(rdata, iter, force_gen_ref_dist, response_seed, reference_method, quiet)
     }
+    iterations <- c(iterations, reference$iter)
     write(paste0('Reference for ', length(members), ' of ', n, ' classification images (',
                  reference$note, 'reference median = ', reference$median, '; MAD = ',
                  reference$mad, '; iterations = ', reference$iter, ')'), stdout())
@@ -128,6 +130,8 @@ batchComputeInfoVal2IFC <- function(target_cis, rdata, iter = 10000, force_gen_r
       info_vals[i] <- (cinorm - reference$median) / reference$mad
     }
   }
+
+  if (!missing(iter)) reportFewerIterations(iterations, iter)
 
   names(info_vals) <- names(target_cis)
   return(info_vals)

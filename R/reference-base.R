@@ -405,6 +405,22 @@ referenceSummary <- function(norms, cached, described, note) {
   list(median = median(norms), mad = mad(norms), iter = length(norms), note = note)
 }
 
+# Only a stored reference, or its automatic rebuild, can have fewer iterations
+# than requested. Its count is kept: raising it would change the InfoVal an
+# existing script returns. `iter` is unvalidated here, since a stored reference
+# never needed a valid one.
+reportFewerIterations <- function(used, iter) {
+  if (!is.numeric(iter) || length(iter) != 1L) return(invisible(NULL))
+  fewer <- sort(unique(used[used < iter]))
+  if (length(fewer)) {
+    message('iter = ', format(iter, scientific = FALSE), ' was requested, but the reference used ',
+            'has fewer iterations, the number stored in the file (', firstFew(fewer), '). To replace ',
+            'it with a new one, add force_gen_ref_dist = TRUE; InfoVals computed from this file ',
+            'afterwards will use the new reference.')
+  }
+  invisible(NULL)
+}
+
 # Named so tests can model read-only archives even when running as root.
 writableFile <- function(path) {
   unname(file.access(path, mode = 2)) == 0L

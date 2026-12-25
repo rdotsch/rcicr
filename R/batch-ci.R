@@ -22,6 +22,9 @@ batchCIs <- function(data, by, stimuli, responses, baseimage, rdata, save_as_png
     doAutoscale <- FALSE
   }
 
+  requireDataColumn(data, by, 'by')
+  requireDataColumn(data, stimuli, 'stimuli')
+
   # Rows without a grouping value cannot name an output CI and should not be
   # turned into a spurious NA group. Columns are read with [[ ]], never
   # [, col]: on a tibble the latter stays a one-column tibble, which the loop
@@ -71,6 +74,15 @@ batchCIs <- function(data, by, stimuli, responses, baseimage, rdata, save_as_png
   return(cis)
 }
 
+# Tests the lookup rather than names(data), so a column given by position works.
+requireDataColumn <- function(data, column, argument) {
+  if (is.null(data[[column]])) {
+    stop(argument, ' must name one column of data; ', encodeString(column, quote = "'"),
+         ' is not one.', call. = FALSE)
+  }
+  invisible(NULL)
+}
+
 # Checked for the whole table before any CI: generateCI() reads an all-NA
 # participants vector as "no participants" and pools the trials, so a group
 # whose IDs were all missing would be pooled while the others were averaged
@@ -95,12 +107,8 @@ requireParticipantIds <- function(data, by, participants) {
 # Checked for the whole table before any CI, naming the groups, rather than
 # stopping inside whichever unit comes first.
 requireBatchResponses <- function(data, by, responses) {
-  values <- data[[responses]]
-  if (is.null(values)) {
-    stop('responses must name one column of data; ', encodeString(responses, quote = "'"),
-         ' is not one.', call. = FALSE)
-  }
-  values <- unlist(values, use.names = FALSE)
+  requireDataColumn(data, responses, 'responses')
+  values <- unlist(data[[responses]], use.names = FALSE)
   if (is.factor(values) || !typeof(values) %in% c('integer', 'double')) validateResponses(values)
   bad <- !is.finite(values)
   if (any(bad)) {
