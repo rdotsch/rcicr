@@ -111,7 +111,21 @@ generateStimuli2IFC(
   nscales = 1,
   save_as_png = FALSE
 )
-#>   |                                                                              |                                                                      |   0%  |                                                                              |============                                                          |  17%  |                                                                              |=======================                                               |  33%  |                                                                              |===================================                                   |  50%  |                                                                              |===============================================                       |  67%  |                                                                              |==========================================================            |  83%  |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |============                                                          |  17%
+  |                                                                            
+  |=======================                                               |  33%
+  |                                                                            
+  |===================================                                   |  50%
+  |                                                                            
+  |===============================================                       |  67%
+  |                                                                            
+  |==========================================================            |  83%
+  |                                                                            
+  |======================================================================| 100%
 rdata_file <- list.files(stimulus_path, pattern = "\\.Rdata$", full.names = TRUE)[1]
 
 # two "participants", three trials each
@@ -124,7 +138,13 @@ cis <- suppressWarnings(batchGenerateCI2IFC(
   data = data, by = "participant", stimuli = "stimulus", responses = "response",
   baseimage = "face", rdata = rdata_file, save_as_png = FALSE, scaling = "none"
 ))
-#>   |                                                                              |                                                                      |   0%  |                                                                              |===================================                                   |  50%  |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |===================================                                   |  50%
+  |                                                                            
+  |======================================================================| 100%
 
 # iter is kept tiny here for a fast example, in practice use iter >= 10000.
 # Each participant saw three of the six stimuli, so each is scored over those.
@@ -135,15 +155,23 @@ suppressWarnings(batchComputeInfoVal2IFC(
 #> Building the reference from the saved noise, please wait...
 #> Computing reference distribution, please wait...
 #> InfoVal reference computed with reference_method = "gram". References from rcicr 1.5.0 and earlier used "images"; pass reference_method = "images" to reproduce them bit for bit.
-#>   |                                                                              |                                                                      |   0%  |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |======================================================================| 100%
 #> The reference distribution has been saved to the .Rdata file for reuse.
 #> Reference for 1 of 2 classification images (reference over 3 of 6 stimuli; reference median = 2.16646130846797; MAD = 0.50885026846389; iterations = 20)
 #> Building the reference from the saved noise, please wait...
 #> Computing reference distribution, please wait...
 #> InfoVal reference computed with reference_method = "gram". References from rcicr 1.5.0 and earlier used "images"; pass reference_method = "images" to reproduce them bit for bit.
-#>   |                                                                              |                                                                      |   0%  |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |======================================================================| 100%
 #> The reference distribution has been saved to the .Rdata file for reuse.
 #> Reference for 1 of 2 classification images (reference over 3 of 6 stimuli; reference median = 1.90258177977704; MAD = 0.489742072371927; iterations = 20)
 #> face_participant_p1 face_participant_p2 
-#>       -2.618192e-15       -1.287036e+00 
+#>       -3.490922e-15       -1.287036e+00 
 ```

@@ -76,7 +76,15 @@ png::writePNG(matrix(runif(32 * 32), 32, 32), base_face)
 stimulus_path <- tempfile("stimuli")
 generateStimuli2IFC(list(face = base_face), n_trials = 3, img_size = 32,
                     stimulus_path = stimulus_path, seed = 1, ncores = 1, nscales = 2)
-#>   |                                                                              |                                                                      |   0%  |                                                                              |=======================                                               |  33%  |                                                                              |===============================================                       |  67%  |                                                                              |======================================================================| 100%
+#> 
+  |                                                                            
+  |                                                                      |   0%
+  |                                                                            
+  |=======================                                               |  33%
+  |                                                                            
+  |===============================================                       |  67%
+  |                                                                            
+  |======================================================================| 100%
 rdata <- list.files(stimulus_path, pattern = "\\.Rdata$", full.names = TRUE)
 checkStimulusPNGs2IFC(rdata, stimulus_path)
 #>   base trial share compared missing
