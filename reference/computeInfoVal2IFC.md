@@ -35,7 +35,9 @@ computeInfoVal2IFC(
 
   Number of simulated classification images in the reference
   distribution. Used only when the reference distribution has to be
-  simulated.
+  simulated. If you pass `iter` and the stored reference has fewer
+  iterations, a message says so and the stored one is still used;
+  `force_gen_ref_dist = TRUE` builds a new one.
 
 - force_gen_ref_dist:
 

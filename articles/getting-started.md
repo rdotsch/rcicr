@@ -114,7 +114,9 @@ The result holds four pixel matrices:
 
 ``` r
 
-image(ci$combined, col = gray.colors(256), axes = FALSE, asp = 1)
+# image() draws rows along the x axis, so without this the picture is on its side
+upright <- t(ci$combined[nrow(ci$combined):1, ]) # nolint: seq_linter.
+image(upright, col = gray.colors(256), axes = FALSE, asp = 1)
 ```
 
 ![](getting-started_files/figure-html/plot-ci-1.png)
