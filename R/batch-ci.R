@@ -85,12 +85,14 @@ requireDataColumn <- function(data, column, argument) {
 # turned into a spurious NA group.
 keepGroupedRows <- function(data, by) {
   grouped <- !is.na(data[[by]])
+  column <- encodeString(if (is.numeric(by)) names(data)[by] else by, quote = "'")
   if (!any(grouped)) {
-    stop('No row of data has a value in column ', by, ', so there is no group to compute a ',
+    stop('No row of data has a value in column ', column, ', so there is no group to compute a ',
          'classification image for.', call. = FALSE)
   }
   if (!all(grouped)) {
-    message('Left out ', sum(!grouped), ' of ', length(grouped), ' rows: no value in column ', by, '.')
+    message('Left out ', sum(!grouped), ' of ', length(grouped), ' rows: no value in column ',
+            column, '.')
   }
   return(data[grouped, , drop = FALSE])
 }
