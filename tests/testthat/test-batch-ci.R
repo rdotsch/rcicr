@@ -3,7 +3,7 @@
 
 quietly <- function(expr) {
   out <- NULL
-  utils::capture.output(out <- suppressWarnings(expr))
+  utils::capture.output(out <- suppressMessages(suppressWarnings(expr)))
   out
 }
 
@@ -165,5 +165,26 @@ test_that("a by, stimuli or responses column that is not in data stops before an
     }
     expect_error(call(columns), "a CI was computed")
     expect_error(call(list(by = 1, stimuli = 3, responses = 4)), "a CI was computed")
+  }
+})
+
+test_that("rows without a by value are counted in a message, and none at all is an error", {
+  rdata <- make_fixture_rdata(withr::local_tempdir(), n_trials = 8)
+  for (f in list(batchGenerateCI, batchGenerateCI2IFC)) {
+    call <- function(d, by = "cond") {
+      utils::capture.output(cis <- f(d, by = by, stimuli = "stim", responses = "resp",
+                                     baseimage = "base", rdata = rdata, save_as_png = FALSE))
+      cis
+    }
+    d <- batch_data()
+    kept <- d[!is.na(d$cond), ]
+    expect_message(with_dropped <- call(d), "Left out 2 of 16 rows: no value in column 'cond'")
+    expect_message(call(d, by = 1), "no value in column 'cond'")
+    expect_no_message(without <- call(kept))
+    expect_identical(with_dropped, without)
+
+    d$cond <- NA
+    expect_error(call(d), "No row of data has a value in column 'cond'")
+    expect_error(call(kept[0, ]), "No row of data has a value in column 'cond'")
   }
 })

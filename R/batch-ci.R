@@ -25,12 +25,10 @@ batchCIs <- function(data, by, stimuli, responses, baseimage, rdata, save_as_png
   requireDataColumn(data, by, 'by')
   requireDataColumn(data, stimuli, 'stimuli')
 
-  # Rows without a grouping value cannot name an output CI and should not be
-  # turned into a spurious NA group. Columns are read with [[ ]], never
-  # [, col]: on a tibble the latter stays a one-column tibble, which the loop
-  # and the == below treat as one unit, mixing every group into a single CI
-  # (#336).
-  data <- data[!is.na(data[[by]]), , drop = FALSE]
+  # Columns are read with [[ ]], never [, col]: on a tibble the latter stays a
+  # one-column tibble, which the loop and the == below treat as one unit, mixing
+  # every group into a single CI (#336).
+  data <- keepGroupedRows(data, by)
   by.levels <- unique(data[[by]]) # nolint: object_name_linter.
   if (!is.null(participants)) requireParticipantIds(data, by, participants)
   requireBatchResponses(data, by, responses)
@@ -81,6 +79,22 @@ requireDataColumn <- function(data, column, argument) {
          ' is not one.', call. = FALSE)
   }
   invisible(NULL)
+}
+
+# Rows without a grouping value cannot name an output CI and should not be
+# turned into a spurious NA group.
+keepGroupedRows <- function(data, by) {
+  grouped <- !is.na(data[[by]])
+  column <- encodeString(if (is.numeric(by)) names(data)[by] else by, quote = "'")
+  if (!any(grouped)) {
+    stop('No row of data has a value in column ', column, ', so there is no group to compute a ',
+         'classification image for.', call. = FALSE)
+  }
+  if (!all(grouped)) {
+    message('Left out ', sum(!grouped), ' of ', length(grouped), ' rows: no value in column ',
+            column, '.')
+  }
+  return(data[grouped, , drop = FALSE])
 }
 
 # Checked for the whole table before any CI: generateCI() reads an all-NA
