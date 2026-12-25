@@ -42,5 +42,8 @@ cover the masked z-map; a test does.
 
 ## Downstream dependencies
 
-There are no reverse dependencies on CRAN: `tools::package_dependencies()`
-over the current CRAN index, all dependency types, recursive, returns none.
+There are no reverse dependencies on CRAN. The CRAN source package index
+(`src/contrib/PACKAGES.gz`, last modified 2026-12-25 07:41 UTC) was checked for
+all five dependency types (Depends, Imports, LinkingTo, Suggests, Enhances):
+no package names rcicr as a dependency, so there are no recursive reverse
+dependencies either.
