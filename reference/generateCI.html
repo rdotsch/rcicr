@@ -131,7 +131,7 @@
 
 
 <dt id="arg-zmapmethod">zmapmethod<a class="anchor" aria-label="anchor" href="#arg-zmapmethod"></a></dt>
-<dd><p>Method for the z-map: <code>quick</code> (default) or <code>t.test</code>.</p></dd>
+<dd><p>Method for the z-map: <code>quick</code> (default) or <code>t.test</code>. With a <code>mask</code>, <code>quick</code> standardises over the kept pixels only, so a z-score says how far a pixel stands out within the kept region. To compare with the whole image instead, create the z-map without a mask and pass it to <code><a href="plotZmap.html">plotZmap</a></code> with <code>mask</code>, which only hides pixels.</p></dd>
 
 
 <dt id="arg-zmapdecoration">zmapdecoration<a class="anchor" aria-label="anchor" href="#arg-zmapdecoration"></a></dt>

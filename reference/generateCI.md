@@ -125,7 +125,12 @@ generateCI(
 
 - zmapmethod:
 
-  Method for the z-map: `quick` (default) or `t.test`.
+  Method for the z-map: `quick` (default) or `t.test`. With a `mask`,
+  `quick` standardises over the kept pixels only, so a z-score says how
+  far a pixel stands out within the kept region. To compare with the
+  whole image instead, create the z-map without a mask and pass it to
+  [`plotZmap`](https://rdotsch.github.io/rcicr/reference/plotZmap.md)
+  with `mask`, which only hides pixels.
 
 - zmapdecoration:
 
