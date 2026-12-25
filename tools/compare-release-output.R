@@ -451,6 +451,23 @@ install_into <- function(src, lib) {
     die("R CMD INSTALL failed for ", src)
   }
 }
+
+# v1.0.1 draws its reference responses with purrr::rbernoulli(), defunct from
+# purrr 1.3.0. 1.2.2 is the last version that has it. It goes in the reference's
+# own library, so the tree under test keeps the current purrr.
+if ("purrr" %in% ref_deps &&
+      utils::packageVersion("purrr", lib.loc = c(lib_deps, .libPaths())) >= "1.3.0") {
+  if (!INSTALL_DEPS)
+    die(REF, " needs purrr below 1.3.0, which still has rbernoulli().",
+        "\n       install purrr 1.2.2, or re-run with --install-deps to put it in a temporary library.")
+  tarball <- file.path(tmp, "purrr_1.2.2.tar.gz")
+  url <- "https://cloud.r-project.org/src/contrib/Archive/purrr/purrr_1.2.2.tar.gz"
+  # Uncaught, a failed download would exit 1, which means a numeric difference.
+  tryCatch(utils::download.file(url, tarball, mode = "wb", quiet = TRUE),
+           error = function(e) die("could not download ", url, ": ", conditionMessage(e)))
+  install_into(tarball, lib_ref)
+}
+
 install_into(worktree, lib_ref)
 install_into(repo, lib_cur)
 
