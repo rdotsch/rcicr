@@ -1,5 +1,7 @@
 # Changelog
 
+## rcicr (development version)
+
 ## rcicr 1.7.0 (2026-12-25)
 
 ### Reproducibility impact
