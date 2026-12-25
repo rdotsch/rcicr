@@ -13,19 +13,19 @@ kept pixels only. No other numeric output changes.
 
 ## Test environments and R CMD check results
 
-The checks below used commit `b115084`, which the release matches in package
+The checks below used commit `aa1ef7b`, which the release matches in package
 files.
 
-* R-hub, R-devel on Linux (x86_64, 2026-12-22 r91143) and Windows (x86_64
-  ucrt, 2026-12-23 r91149)
-  ([run 51720453765](https://github.com/rdotsch/rcicr/actions/runs/51720453765)):
+* R-hub, R-devel on Linux (x86_64, 2026-12-23 r91149) and Windows (x86_64
+  ucrt, 2026-12-24 r91153)
+  ([run 51741234107](https://github.com/rdotsch/rcicr/actions/runs/51741234107)):
   Status: OK on both; `--no-manual`.
-* GitHub Actions ([run 51720457885](https://github.com/rdotsch/rcicr/actions/runs/51720457885)):
+* GitHub Actions ([run 51741242925](https://github.com/rdotsch/rcicr/actions/runs/51741242925)):
   R 4.6.2 on Ubuntu 26.04.1 LTS, Windows Server 2022 and macOS Tahoe
-  (aarch64), and R-devel (2026-12-23 r91149) on Ubuntu: Status: OK on all
+  (aarch64), and R-devel (2026-12-24 r91153) on Ubuntu: Status: OK on all
   four; `--no-manual`.
 * Intel MKL as BLAS and LAPACK, R 4.3.3 on Ubuntu 24.04 (x86_64)
-  ([run 51720457950](https://github.com/rdotsch/rcicr/actions/runs/51720457950)):
+  ([run 51741242935](https://github.com/rdotsch/rcicr/actions/runs/51741242935)):
   Status: OK; `--no-manual`.
 * Local: R 4.3.3, Ubuntu 24.04 LTS, x86_64. `R CMD check --as-cran`, PDF and
   HTML manuals included: 0 errors, 0 warnings, 2 NOTEs. Both are local: this
@@ -33,7 +33,7 @@ files.
   list in R 4.3.3 names 'doSNOW'.
 
 The full reproducibility gate also passed
-([run 51720457944](https://github.com/rdotsch/rcicr/actions/runs/51720457944)).
+([run 51741243060](https://github.com/rdotsch/rcicr/actions/runs/51741243060)).
 Against the published v1.0.1 baseline, 211 checks were identical within
 tolerance, 22 documented expected deviations fired, and there were 0
 unexpected deviations. Against v1.6.1, 369 checks were identical within
