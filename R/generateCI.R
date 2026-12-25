@@ -65,7 +65,7 @@
 #' @param individual_scaling_constant Scaling constant for the individual CIs, used only when \code{individual_scaling = 'constant'}.
 #' @param mask Optional mask for the CI: a 2D matrix (0 = masked, 1 = kept) or the path to a greyscale PNG image (black = masked, white = kept). Default: \code{NA}, no mask. Documentation up to and including 1.1.0 described the matrix the wrong way round (1 = masked); the code has always masked where the matrix is 0.
 #' @param zmap Boolean: also create a z-map (default: \code{FALSE}).
-#' @param zmapmethod Method for the z-map: \code{quick} (default) or \code{t.test}.
+#' @param zmapmethod Method for the z-map: \code{quick} (default) or \code{t.test}. With a \code{mask}, \code{quick} standardises over the kept pixels only, so a z-score says how far a pixel stands out within the kept region. To compare with the whole image instead, create the z-map without a mask and pass it to \code{\link{plotZmap}} with \code{mask}, which only hides pixels.
 #' @param zmapdecoration Boolean: draw the z-map with margins, a caption (sigma, threshold) and a scale (default: \code{TRUE}).
 #' @param zmappointsize Text size of the z-map decoration, in points (default: 12). Passed to \code{\link{plotZmap}}, which makes the z-map image \code{img_size} pixels wide. The decoration needs roughly \code{12.3 * zmappointsize} pixels on a 72 ppi device and \code{16.4 * zmappointsize} on a 96 ppi one. At the default, a stimulus set smaller than about 160 to 200 pixels is too small for it, and \code{generateCI()} stops with an error naming the minimum for your device. Lower this value to fit the decoration on a small z-map, or set \code{zmapdecoration = FALSE}.
 #' @param sigma Amount of smoothing applied when creating the z-map (default: 3).

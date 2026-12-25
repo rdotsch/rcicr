@@ -61,7 +61,7 @@ generateCI(
 
 \item{zmap}{Boolean: also create a z-map (default: \code{FALSE}).}
 
-\item{zmapmethod}{Method for the z-map: \code{quick} (default) or \code{t.test}.}
+\item{zmapmethod}{Method for the z-map: \code{quick} (default) or \code{t.test}. With a \code{mask}, \code{quick} standardises over the kept pixels only, so a z-score says how far a pixel stands out within the kept region. To compare with the whole image instead, create the z-map without a mask and pass it to \code{\link{plotZmap}} with \code{mask}, which only hides pixels.}
 
 \item{zmapdecoration}{Boolean: draw the z-map with margins, a caption (sigma, threshold) and a scale (default: \code{TRUE}).}
 
