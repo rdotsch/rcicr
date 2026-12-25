@@ -55,6 +55,8 @@ setwd(workdir)
 #   mask         generateCI(mask=) -- masked pixels come back NA        [>= 1.1.0]
 #   mask_rgba    generateCI(mask=) with a 4-channel PNG mask            [>= 1.1.0]
 #   zmap_plain   a z-map with zmapdecoration = FALSE                    [>= 1.1.0]
+#   zmap_masked_quick  the same with a mask                            [>= 1.7.0]
+#   zmap_masked_ttest  its t-test counterpart                          [>= 1.1.0]
 #   batch_participants  both batch wrappers with participants nested in each
 #                group, unbalanced so averaging differs from pooling  [>= 1.6.0]
 #   scaling_record  the whole scaling attribute, flattened by name    [>= 1.6.0]
@@ -103,7 +105,8 @@ setwd(workdir)
 
 CI_EXTRAS <- c("ci2ifc", "subset", "participants", "individual_cis", "batch",
                "cumulative", "zmap_quick", "zmap_ttest", "mask", "mask_rgba",
-               "zmap_plain", "batch_participants", "scaling_record")
+               "zmap_plain", "zmap_masked_quick", "zmap_masked_ttest",
+               "batch_participants", "scaling_record")
 INFOVAL_EXTRAS <- c("reference_images", "infoval_seeded", "reference_norms", "infoval_subset",
                     "infoval_images", "infoval_batch", "infoval_masked", "infoval_cross_kind")
 ALL_EXTRAS <- c(CI_EXTRAS, INFOVAL_EXTRAS)
@@ -114,6 +117,10 @@ ALL_EXTRAS <- c(CI_EXTRAS, INFOVAL_EXTRAS)
 # than an error. A 2-channel mask has no floor that works -- every reference
 # version indexes channel 3 unconditionally and dies -- so it stays out.
 SINCE <- c(mask = "1.1.0", mask_rgba = "1.1.0", zmap_plain = "1.1.0",
+           zmap_masked_ttest = "1.1.0",
+           # 1.1.0 to 1.6.1 run it, but standardised over the masked pixels too
+           # (#429).
+           zmap_masked_quick = "1.7.0",
            # The first version whose default reference is built from the saved
            # noise (#301), which is what "images" reproduces.
            reference_images = "1.4.0",
@@ -493,17 +500,22 @@ run_config <- function(cfg) {
   zmap_calls <- list(
     zmap_quick = list(method = "quick",  decoration = TRUE),
     zmap_ttest = list(method = "t.test", decoration = TRUE),
-    zmap_plain = list(method = "quick",  decoration = FALSE)
+    zmap_plain = list(method = "quick",  decoration = FALSE),
+    zmap_masked_quick = list(method = "quick",  decoration = FALSE, mask = TRUE),
+    zmap_masked_ttest = list(method = "t.test", decoration = FALSE, mask = TRUE)
   )
   for (key in intersect(names(zmap_calls), ex)) {
     call <- zmap_calls[[key]]
-    ci <- generateCI(stimuli = stimuli, responses = responses,
-                     baseimage = "base1", rdata = rdata, scaling = "independent",
-                     antiCI = cfg$anti, save_as_png = FALSE, targetpath = ci_dir,
-                     zmap = TRUE, zmapmethod = call$method,
-                     zmapdecoration = call$decoration,
-                     zmaptargetpath = zmap_dir, n_cores = 1)
-    out[[key]] <- ci$zmap
+    args <- list(stimuli = stimuli, responses = responses,
+                 baseimage = "base1", rdata = rdata, scaling = "independent",
+                 antiCI = cfg$anti, save_as_png = FALSE, targetpath = ci_dir,
+                 zmap = TRUE, zmapmethod = call$method,
+                 zmapdecoration = call$decoration,
+                 zmaptargetpath = zmap_dir, n_cores = 1)
+    if (isTRUE(call$mask)) {
+      args$mask <- file.path(basedir, sprintf("mask_%d.png", cfg$img_size))
+    }
+    out[[key]] <- do.call(generateCI, args)$zmap
   }
 
   # 6. InfoVal, where it is cheap enough. Deterministic given the .Rdata: the
