@@ -32,7 +32,8 @@ batchGenerateCI2IFC(
 - by:
 
   Name of the column that splits the data into units, such as
-  participants or conditions. One CI is computed per unit.
+  participants or conditions. One CI is computed per unit. Rows with no
+  value in this column are left out, and a message says how many.
 
 - stimuli:
 

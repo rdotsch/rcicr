@@ -2,6 +2,22 @@
 
 ## rcicr (development version)
 
+### New features
+
+- **[`batchGenerateCI()`](https://rdotsch.github.io/rcicr/reference/batchGenerateCI.md)
+  and
+  [`batchGenerateCI2IFC()`](https://rdotsch.github.io/rcicr/reference/batchGenerateCI2IFC.md)
+  now say how many rows they leave out.** Rows with no value in the `by`
+  column belong to no group and were always dropped, but without a word,
+  so a gap in the data could shrink a classification image’s trial count
+  unnoticed. The classification images do not change.
+
+### Bug fixes
+
+- **The batch functions now give a clear error when no row has a value
+  in the `by` column.** This includes an empty table. They stopped with
+  “must have ‘max’ \> ‘min’”.
+
 ## rcicr 1.7.0 (2026-12-25)
 
 ### Reproducibility impact

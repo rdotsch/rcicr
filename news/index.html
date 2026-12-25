@@ -34,6 +34,16 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="rcicr-development-version">rcicr (development version)<a class="anchor" aria-label="anchor" href="#rcicr-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>
+<strong><code><a href="../reference/batchGenerateCI.html">batchGenerateCI()</a></code> and <code><a href="../reference/batchGenerateCI2IFC.html">batchGenerateCI2IFC()</a></code> now say how many rows they leave out.</strong> Rows with no value in the <code>by</code> column belong to no group and were always dropped, but without a word, so a gap in the data could shrink a classification image’s trial count unnoticed. The classification images do not change.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>
+<strong>The batch functions now give a clear error when no row has a value in the <code>by</code> column.</strong> This includes an empty table. They stopped with “must have ‘max’ &gt; ‘min’”.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="rcicr-170-2026-12-25">rcicr 1.7.0 (2026-12-25)<a class="anchor" aria-label="anchor" href="#rcicr-170-2026-12-25"></a></h2>
