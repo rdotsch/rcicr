@@ -16,10 +16,16 @@ kept pixels only. No other numeric output changes.
 The checks below used commit `aa1ef7b`, which the release matches in package
 files.
 
+* win-builder, Windows Server 2022 x64, checked on 2026-12-25: R 4.6.2
+  (2026-10-29 ucrt) and R-devel (2026-12-24 r91153 ucrt). Status: OK on
+  both (0 errors, 0 warnings, 0 NOTEs); CRAN incoming feasibility, tests,
+  vignette rebuilds, and PDF and HTML manuals passed.
 * R-hub, R-devel on Linux (x86_64, 2026-12-23 r91149) and Windows (x86_64
   ucrt, 2026-12-24 r91153)
   ([run 51741234107](https://github.com/rdotsch/rcicr/actions/runs/51741234107)):
-  Status: OK on both; `--no-manual`.
+  Status: OK on both; `--no-manual`. No macOS (Intel) result: three
+  attempts were cancelled while downloading macOS utilities, before R was
+  installed. The macOS R-hub check is deferred until January 2027.
 * GitHub Actions ([run 51741242925](https://github.com/rdotsch/rcicr/actions/runs/51741242925)):
   R 4.6.2 on Ubuntu 26.04.1 LTS, Windows Server 2022 and macOS Tahoe
   (aarch64), and R-devel (2026-12-24 r91153) on Ubuntu: Status: OK on all
