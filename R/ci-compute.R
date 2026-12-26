@@ -4,10 +4,6 @@
 
 # One CI per participant, plus their average as the group CI.
 #
-# Every value the %dopar% body reads is a formal of this function or is built
-# above the loop. foreach::getexports() get()s every free variable of the body,
-# so one that is unbound aborts the call, even in a branch that cannot run (#235).
-#
 # Returns both the group CI and the per-participant stack: the t.test z-map
 # short-circuits to the latter instead of rebuilding a noise image per trial,
 # so dropping it would sever that path silently.
@@ -29,55 +25,25 @@ computeParticipantCIs <- function(params, responses, participants, p, base,
     on.exit(stopClusterSafely(cl), add = TRUE)
   }
 
+  shared <- list(p = p, base = base, baseimage = baseimage, img_size = img_size, mask = mask,
+                 save_individual_cis = save_individual_cis, targetpath = targetpath,
+                 individual_scaling = individual_scaling,
+                 individual_scaling_constant = individual_scaling_constant, antiCI = antiCI,
+                 # Tasks index factor()'s sorted levels; sort(unique()) keeps the
+                 # caller's type, so numeric IDs format as before (#267).
+                 ids = sort(unique(participants)))
   # In parallel each task carries its own participant's rows, so no worker is
-  # sent the whole parameter matrix. Serially the rows are taken in the loop,
+  # sent the whole parameter matrix. Serially the rows are taken in the task,
   # so no second copy of the matrix is made.
   if (is.null(cl)) {
-    pid_params <- pid_responses <- vector('list', npids)
+    tasks <- lapply(seq_len(npids), function(obs) list(obs = obs))
+    shared <- c(shared, list(params = params, responses = responses, pids = pids))
   } else {
-    pid_params <- lapply(seq_len(npids), function(obs) params[pids == obs, ])
-    pid_responses <- lapply(seq_len(npids), function(obs) responses[pids == obs])
+    tasks <- lapply(seq_len(npids), function(obs) {
+      list(obs = obs, params = params[pids == obs, ], responses = responses[pids == obs])
+    })
   }
-
-  pid.cis <- foreach::foreach(obs = seq_len(npids), obs_params = pid_params, # nolint: object_name_linter.
-    obs_responses = pid_responses,
-    .combine = 'c',
-    .packages = 'rcicr',
-    .noexport = c('params', 'responses', 'pid_params', 'pid_responses'),
-    .options.snow = progressOption(pb, cl)
-  ) %dopar% {
-
-    # Serial path only; in parallel .options.snow ticks the bar in the parent.
-    if (is.null(cl)) setTxtProgressBar(pb, obs)
-
-    if (is.null(cl)) {
-      pid.rows <- pids == obs # nolint: object_name_linter.
-      obs_params <- params[pid.rows, ]
-      obs_responses <- responses[pid.rows]
-    }
-
-    ci <- generateCINoise(obs_params, obs_responses, p)
-
-    if (save_individual_cis) {
-      if (hasMask(mask)) {
-        individual_ci <- applyMask(ci, mask, img_size)
-      } else {
-        individual_ci <- ci
-      }
-      scaled <- applyScaling(base, individual_ci, individual_scaling,
-        individual_scaling_constant
-      )
-      combined <- combine(scaled, base)
-      # sort(), not unique(): obs indexes factor()'s sorted levels, and
-      # sort(unique(x)) keeps the caller's type, so numeric IDs format as
-      # before (#267).
-      saveToImage(baseimage, combined, paste0(targetpath, '/individual_cis'),
-        sort(unique(participants))[obs], antiCI
-      )
-    }
-
-    return(ci)
-  }
+  pid.cis <- unlist(mapTasks(cl, pb, participantTask, tasks, shared)) # nolint: object_name_linter.
   if (!is.null(cl)) {
     parallel::stopCluster(cl)
   }
@@ -106,4 +72,23 @@ individualScalingRecord <- function(pid_cis, participants, mask, img_size, indiv
     independentConstant(pid_cis[, , i][kept])
   }, numeric(1))
   list(method = 'independent', constant = stats::setNames(constants, sort(unique(participants))))
+}
+
+# One participant's CI, and its PNG when asked for, as mapTasks() calls it.
+participantTask <- function(task, shared) {
+  if (is.null(task$params)) {
+    rows <- shared$pids == task$obs
+    task$params <- shared$params[rows, ]
+    task$responses <- shared$responses[rows]
+  }
+  ci <- generateCINoise(task$params, task$responses, shared$p)
+
+  if (shared$save_individual_cis) {
+    individual_ci <- if (hasMask(shared$mask)) applyMask(ci, shared$mask, shared$img_size) else ci
+    scaled <- applyScaling(shared$base, individual_ci, shared$individual_scaling,
+                           shared$individual_scaling_constant)
+    saveToImage(shared$baseimage, combine(scaled, shared$base),
+                paste0(shared$targetpath, '/individual_cis'), shared$ids[task$obs], shared$antiCI)
+  }
+  ci
 }

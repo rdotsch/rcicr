@@ -8,8 +8,6 @@
 #' @export
 #' @import jpeg
 #' @import png
-#' @import foreach
-#' @import doSNOW
 #' @importFrom stats setNames runif
 #' @importFrom utils txtProgressBar setTxtProgressBar
 #' @param base_face_files Named list of base image files, e.g. \code{list(aName = 'baseface.jpg')}. JPEG and PNG images are accepted, recognised by a \code{.png}, \code{.jpg} or \code{.jpeg} extension. Each name labels that base image's stimulus files and is the key \code{\link{generateCI}} uses to find it in the \code{.Rdata} file, so every element needs a unique name. Each image must be square and exactly \code{img_size} pixels wide: rcicr does not resize base images. All of this is checked before any stimuli are generated, and an error names the offending entry.
@@ -85,10 +83,8 @@ generateStimuli2IFC <- function(base_face_files, n_trials = 770, img_size = 512,
   if (writes_to_disk) {
     dir.create(stimulus_path, recursive = TRUE, showWarnings = FALSE)
   } else if (missing(stimulus_path)) {
-    # Bind it anyway. stimulus_path appears in the %dopar% body below, and
-    # foreach exports every free variable of that body to the workers -- which
-    # means get()ting it, and a missing argument aborts there even though the
-    # branch that uses it cannot run. Never read.
+    # Bind it anyway: it is passed to stimulusTask(), and a missing argument
+    # aborts there although nothing reads it.
     stimulus_path <- NA_character_
   }
 
@@ -139,8 +135,8 @@ generateStimuli2IFC <- function(base_face_files, n_trials = 770, img_size = 512,
 
   pb <- txtProgressBar(min = 0, max = n_trials, style = 3)
 
-  # NULL when ncores == 1: the loop below then runs in this process instead of
-  # in a one-worker cluster. See startBackend() in parallel.R.
+  # NULL when ncores == 1: the tasks then run in this process instead of in a
+  # one-worker cluster. See startBackend() in parallel.R.
   cl <- startBackend(ncores, n_trials)
   if (!is.null(cl)) {
     # Recorded so an unfinished call can stop a worker mid-trial, before it
@@ -148,58 +144,11 @@ generateStimuli2IFC <- function(base_face_files, n_trials = 770, img_size = 512,
     worker_pids <- unlist(parallel::clusterCall(cl, Sys.getpid))
   }
 
-  stims <- foreach::foreach(
-    trial = seq_len(n_trials), .packages = 'rcicr', .final = function(x) setNames(as.data.frame(x), as.character(seq_len(n_trials))), .combine = 'cbind', .multicombine = TRUE,
-    .options.snow = progressOption(pb, cl)
-  ) %dopar% {
-    # Each iteration needs only its own trial's noise. An n_trials array in the
-    # parent would be exported in full to every worker: 1.5 GB at the
-    # defaults (#12).
-    if (use_same_parameters) {
-      # One parameter set is shared by every base face, so any key gives the
-      # same values; take the first explicitly rather than relying on `base_face`
-      # still holding a value left over from the base-image loop above.
-      trial_noise <- generateNoiseImage(stimuli_params[[names(base_faces)[1]]][trial, ], render_basis)
-    }
-
-    # Nothing past the first base face is written when save_as_png is FALSE, and
-    # the frame below carries only the first base face's noise either way. This
-    # keeps generateReferenceDistribution2IFC()'s no-PNG re-generation at one
-    # generateNoiseImage() call per trial however many base faces there are.
-    trial_bases <- if (save_as_png) names(base_faces) else names(base_faces)[1]
-    returned_noise <- NULL
-
-    for (base_face in trial_bases) {
-      if (!use_same_parameters) {
-        trial_noise <- generateNoiseImage(stimuli_params[[base_face]][trial, ], render_basis)
-      }
-
-      # The frame holds one noise image per trial, so it can carry only the
-      # first base face's; ?generateStimuli2IFC documents that. Captured inside
-      # the loop because after it trial_noise holds the *last* base face's noise
-      # when use_same_parameters is FALSE.
-      if (return_as_dataframe && is.null(returned_noise)) {
-        returned_noise <- as.vector(trial_noise)
-      }
-
-      if (save_as_png) {
-        png::writePNG(renderStimulus(trial_noise, base_faces[[base_face]]),
-                      stimulusPngPath(stimulus_path, label, base_face, seed, trial, 'ori'))
-        png::writePNG(renderStimulus(-trial_noise, base_faces[[base_face]]),
-                      stimulusPngPath(stimulus_path, label, base_face, seed, trial, 'inv'))
-      }
-    }
-
-    # Serial path only; in parallel the bar is driven from the parent by
-    # .options.snow, because this assignment would land in a worker's copy.
-    if (is.null(cl)) setTxtProgressBar(pb, trial)
-
-    # The body's value feeds .combine/.final even when it is discarded (it is,
-    # unless return_as_dataframe), and must never be NULL: cbind()ing NULLs
-    # collapses the frame that .final then tries to setNames() to n_trials
-    # columns.
-    if (return_as_dataframe) returned_noise else trial
-  }
+  stims <- mapTasks(cl, pb, stimulusTask, seq_len(n_trials),
+                    list(basis = render_basis, params = stimuli_params, base_faces = base_faces,
+                         same = use_same_parameters, save_as_png = save_as_png,
+                         as_dataframe = return_as_dataframe, path = stimulus_path, label = label,
+                         seed = seed))
   if (!is.null(cl)) {
     parallel::stopCluster(cl)
   }
@@ -221,7 +170,7 @@ generateStimuli2IFC <- function(base_face_files, n_trials = 770, img_size = 512,
   finished <- TRUE
 
   if (return_as_dataframe) {
-    return(stims)
+    return(setNames(as.data.frame(do.call(cbind, stims)), as.character(seq_len(n_trials))))
   }
 }
 
@@ -388,4 +337,23 @@ validateBaseFaceFiles <- function(base_face_files) {
   }
 
   invisible(TRUE)
+}
+
+# One trial's stimuli, as mapTasks() calls it. The data frame has one noise image
+# per trial, so it carries the first base face's; ?generateStimuli2IFC documents
+# that. Without PNGs no other base face is rendered.
+stimulusTask <- function(trial, shared) {
+  noiseFor <- function(base_face) generateNoiseImage(shared$params[[base_face]][trial, ], shared$basis)
+  faces <- names(shared$base_faces)
+  first <- noiseFor(faces[1])
+  if (shared$save_as_png) {
+    for (face in faces) {
+      noise <- if (shared$same || face == faces[1]) first else noiseFor(face)
+      for (side in c('ori', 'inv')) {
+        png::writePNG(renderStimulus(if (side == 'ori') noise else -noise, shared$base_faces[[face]]),
+                      stimulusPngPath(shared$path, shared$label, face, shared$seed, trial, side))
+      }
+    }
+  }
+  if (shared$as_dataframe) as.vector(first)
 }

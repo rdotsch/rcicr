@@ -21,8 +21,6 @@ Imports:
     viridis,
     utils,
     parallel,
-    doSNOW,
-    foreach,
     spatstat.explore,
     spatstat.geom,
     Matrix

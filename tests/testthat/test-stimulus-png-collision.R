@@ -151,7 +151,7 @@ test_that("an abort removes everything the call created, serially", {
 
 test_that("a parallel abort leaves the folder empty", {
   dir <- withr::local_tempdir()
-  local_mocked_bindings(progressOption = function(pb, cl) list(progress = function(n) interrupt()))
+  local_mocked_bindings(tickProgress = function(pb, done) interrupt())
   expect_identical(abort(suppressWarnings(utils::capture.output(
     generateStimuli2IFC(list(face = base_png()), n_trials = 40, img_size = 16, stimulus_path = dir,
                         seed = 1, ncores = 2, nscales = 1)

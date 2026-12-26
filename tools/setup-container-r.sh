@@ -44,6 +44,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # failed PPA must not fail the run.
 apt-get update -qq || true
 
+# rcicr itself no longer imports doSNOW and foreach; the release gate's reference
+# versions do.
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
   r-base-core r-base-dev \
   r-cran-matlab r-cran-png r-cran-jpeg r-cran-dplyr r-cran-scales \

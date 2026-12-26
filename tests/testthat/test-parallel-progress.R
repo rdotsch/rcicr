@@ -1,4 +1,4 @@
-# The progress bars are created in the parent but were ticked inside the foreach
+# The progress bars are created in the parent but were once ticked inside the loop
 # body, so under parallel execution -- the default -- each worker updated its own
 # private copy and the user watched 0% until the job finished (issue #178).
 #
@@ -48,7 +48,7 @@ test_that("generateCI reports progress from both of its parallel loops", {
   rdata <- make_fixture_rdata(tmp, img_size = 32, n_trials = 6)
   responses <- rep(c(1, -1), 3)
 
-  # The participant-CI loop and the z-map loop are separate foreach calls with
+  # The participant-CI loop and the z-map loop are separate mapTasks() calls with
   # separate bars; only `participants` reaches the first one.
   participant_ci <- function(n_cores) {
     progress_pcts(generateCI(
@@ -57,7 +57,7 @@ test_that("generateCI reports progress from both of its parallel loops", {
     ))
   }
 
-  # Only the 't.test' method builds a z-map in a foreach loop; the default
+  # Only the 't.test' method builds a z-map in a parallel loop; the default
   # 'quick' method has no loop and so no progress bar to fix.
   zmap_ci <- function(n_cores) {
     progress_pcts(generateCI(

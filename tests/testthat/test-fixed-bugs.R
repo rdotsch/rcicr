@@ -94,7 +94,7 @@ test_that("generateCI applies a matrix mask", {
 test_that("generateStimuli2IFC gives an informative error when the base image is not img_size", {
   # Issue #124. The base image resize step is commented out
   # (left behind when the biOps dependency was dropped), and only squareness
-  # is validated - so a size mismatch surfaces from inside a foreach worker as
+  # is validated - so a size mismatch surfaces from inside a worker as
   # "non-conformable arrays", naming neither the file nor the sizes.
   tmp <- withr::local_tempdir()
   base_face <- file.path(tmp, "face64.png")
@@ -381,11 +381,10 @@ test_that("the 'no parameters' error names the base image label, not the matrix"
 })
 
 test_that("generateCI() runs in parallel when targetpath is legitimately absent", {
-  # foreach::getexports() scans the %dopar% body for free variables and get()s
-  # each one, including the targetpath in the save_individual_cis branch. With
-  # nothing being written that argument is absent and required, so the get()
-  # aborted the call -- on the default core count, for anyone using
-  # `participants` (#235). The branch it comes from never runs.
+  # Everything a task may read is evaluated before it is sent, including the
+  # targetpath of the save_individual_cis branch. With nothing being written that
+  # argument is absent, which aborted the call -- on the default core count, for
+  # anyone using `participants` (#235). The branch it comes from never runs.
   skip_if_not_installed("withr")
 
   dir <- withr::local_tempdir()
@@ -393,8 +392,7 @@ test_that("generateCI() runs in parallel when targetpath is legitimately absent"
   responses <- rep(c(1, -1), 3)
   pids <- c(1, 1, 2, 2, 3, 3)
 
-  # Serial has always worked: registerDoSEQ() exports nothing. Pinned so the
-  # fix cannot break the path that was fine.
+  # Serial has always worked; pinned so that it stays that way.
   expect_no_error(
     generateCI(1:6, responses, "base", rdata, save_as_png = FALSE,
                participants = pids, n_cores = 1)
@@ -407,7 +405,7 @@ test_that("generateCI() runs in parallel when targetpath is legitimately absent"
                participants = pids, n_cores = 2)
   )
 
-  # The case a .noexport = "targetpath" fix would have broken: with the branch
+  # The case not sending targetpath would break: with the branch
   # live, the workers do need the value. This passed before #235 was fixed and
   # must keep passing.
   target <- file.path(dir, "individual")

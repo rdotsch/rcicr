@@ -180,22 +180,24 @@ What protects this comparison is not the tolerance but the two **exact** checks 
 ## Performance and parallelism
 
 ### `ncores == 1` runs in-process instead of building a one-worker cluster
-`startBackend()` in `parallel.R` registers `doSEQ` when `ncores < 2`, so the same `%dopar%` loops run in the current process and **no loop body changed**. The test suite went from 140s to 4s; under `R CMD check`, from `[8s/126s]` to `[8s/37s]`. Eight seconds of CPU against 126 elapsed was worker startup, not computation.
+`startBackend()` in `parallel.R` starts no cluster when `ncores < 2`, and `mapTasks()` then runs the same task functions in the current process. When this was introduced, the test suite went from 140s to 4s; under `R CMD check`, from `[8s/126s]` to `[8s/37s]`. Eight seconds of CPU against 126 elapsed was worker startup, not computation.
 
 **This is safe because neither parallel loop draws random numbers**, so there is no per-worker random stream to diverge. Verified: `test-parallel-equivalence.R` pins `ncores = 1` and `ncores = 2` to bit-identical output and spells out what would make this unsafe again.
 
-### Parallelism stays on `parallel` + `foreach`
-Not `future`, `snowfall` or MPI. Issue #66 asked for snowfall as a single-core fallback; `registerDoSEQ()` provides that without a dependency. Issue #63 asked for MPI and `doSNOW`; MPI needs the script launched under `mpirun` instead of a plain R session, a usability cost no speedup here justifies.
+### The parallel loops use `parallel` alone
+`foreach` and `doSNOW` were dropped: with `snow` and `iterators` they were four packages without a release since early 2022, for something `parallel` can do. `mapTasks()` hands out tasks with `clusterApplyLB()` in batches of four per worker. Measured at 512px with 3 workers: 60 stimuli 5% slower, 12 participants of very uneven size 9% slower, the t-test z-map equal, every result `identical()`.
 
-`doSNOW` replaced `doParallel` for #178, because only it honours `.options.snow`. Its `progress` callback runs in the **parent**, whereas a progress bar ticked inside a `%dopar%` body only moves a worker's private copy. `registerDoSEQ()` ignores the callback (measured), so the serial path keeps its in-body ticks behind an `is.null(cl)` guard. `doParallel` had no other use, so it was removed.
+**Batches exist for the progress bar**, which the parent can tick only between calls (#178). One task per worker and batch ticks more often, but took the participants run from 7 to 8.6 seconds. The cost: up to four tasks per worker, the bar goes from 0 to 100% at once.
+
+Rejected: `doParallel` (no progress from the parent), `future` and `mirai` (more packages), MPI (#63; needs a launch under `mpirun`).
 
 ### Memory: issue #12 was solved by deletion, not by chunking
-The issue proposed spreading stimulus matrices over several `.RData` files. The real cause was a preallocated `zeros(img_size, img_size, n_trials)` array, about 1.5 GB at the defaults, living in the parent environment. `foreach` therefore exported a full copy to *every* worker, each of which wrote one slice and discarded the rest. Each iteration now allocates only its own trial's noise.
+The issue proposed spreading stimulus matrices over several `.RData` files. The real cause was a preallocated `zeros(img_size, img_size, n_trials)` array, about 1.5 GB at the defaults, living in the parent environment. It was therefore exported in full to *every* worker, each of which wrote one slice and discarded the rest. Each iteration now allocates only its own trial's noise.
 
 ### A worker's cost is cut, not its count: no fork workers, no serial threshold
 Each worker holds its own basis plus a render's working memory ([#405](https://github.com/rdotsch/rcicr/issues/405)). Renders use the basis with integer patch indices (the file keeps it as saved), each participant's rows travel with that participant's task, and no more workers start than a loop has tasks; [`analyses/worker-memory.md`](analyses/worker-memory.md) measures each, every result `identical()` to before.
 
-**Rejected: fork workers.** `doSNOW` cannot drive them (`snow` has no `sendData()` method for `parallel`'s fork nodes), and through `doParallel` the basis is still serialized to each worker. Kept out of the export and read from a shared environment, 4 workers took 2.6 GB against 3.5 GB, at the price of a dependency, two forms of every loop body and the `.options.snow` progress callback (#178); measured in #417.
+**Rejected: fork workers.** Windows has none, so every loop would need two forms. With the basis read from a shared environment, 4 workers took 2.6 GB against 3.5 GB; measured in #417.
 
 **Rejected: going serial below a participant count.** Parallel lost with 4 participants and won with 100; where they cross depends on the machine, so `n_cores` stays the caller's choice, and its documentation says what a worker costs.
 

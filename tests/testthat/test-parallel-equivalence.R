@@ -1,7 +1,6 @@
-# The ncores == 1 path runs the foreach loops in the current process via
-# registerDoSEQ() instead of building a one-worker cluster. That is a change of
-# execution path, so the property that has to hold is that it changes nothing
-# about the result.
+# With ncores == 1, mapTasks() runs the tasks in the current process instead of
+# on a cluster. That is another execution path, so the property that has to hold
+# is that it changes nothing about the result.
 #
 # It is safe for a specific reason worth stating: neither parallel loop in this
 # package draws random numbers. Stimulus parameters are drawn under set.seed()
@@ -45,7 +44,7 @@ test_that("ncores = 1 and ncores = 2 produce identical stimuli and CIs", {
 
   # ...and check that a CI computed from either file matches. Note this does
   # *not* exercise generateCI()'s own parallel loop: with no `participants` it
-  # takes the single-shot generateCINoise() path, which has no foreach in it.
+  # takes the single-shot generateCINoise() path, which has no parallel loop in it.
   # That loop is covered by test-participant-ci-equivalence.R.
   responses <- rep(c(1, -1), 10)
   ci_serial <- generateCI(1:20, responses, "base", serial_rdata, save_as_png = FALSE)

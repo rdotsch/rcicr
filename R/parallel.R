@@ -1,5 +1,5 @@
 # Parallel execution helpers: choosing a core count, registering and
-# tearing down the foreach backend, and reporting progress from the parent.
+# tearing down the cluster, and running tasks on it with progress from the parent.
 
 # Default number of CPU cores for the parallel loops.
 #
@@ -16,27 +16,17 @@ default_ncores <- function() {
   max(1L, parallel::detectCores() - 1)
 }
 
-# Register a foreach backend and return the cluster to stop afterwards, or NULL
-# when running serially.
+# Start a cluster and return it, or NULL when running serially: with one core,
+# makeCluster(1) would start a second R process only to ship every task to it.
 #
-# With ncores == 1 there is nothing to parallelise, and makeCluster(1) would
-# start a second R process only to ship every iteration to it.
-#
-# registerDoSEQ() runs the very same %dopar% loop in the current process, so no
-# loop body needed to change. Numeric output is unaffected: neither parallel
-# loop in this package draws random numbers (stimulus parameters are drawn under
-# set.seed() before the loop starts), so there is no worker RNG stream to
-# diverge from the sequential one.
-#
-# doSNOW rather than doParallel because only it honours .options.snow, whose
-# progress callback runs in the *parent*. Ticking a progress bar from inside the
-# loop body updates each worker's private copy, which nobody sees -- issue #178.
+# Numeric output is the same either way: no task draws random numbers (stimulus
+# parameters are drawn under set.seed() before the loop starts), so there is no
+# worker RNG stream to diverge from the sequential one.
 startBackend <- function(ncores, tasks) {
   # Each worker holds its own copy of the basis, so one without a task is
   # memory spent for nothing.
   if (!is.null(ncores) && !is.na(ncores)) ncores <- min(ncores, tasks)
   if (is.null(ncores) || is.na(ncores) || ncores < 2) {
-    foreach::registerDoSEQ()
     return(NULL)
   }
 
@@ -50,24 +40,12 @@ startBackend <- function(ncores, tasks) {
   old <- options(scipen = 0, OutDec = ".")
   on.exit(options(old), add = TRUE)
 
-  cl <- parallel::makeCluster(ncores, outfile = "")
-  doSNOW::registerDoSNOW(cl)
-  cl
-}
-
-# Progress callback for a %dopar% loop, as .options.snow expects it.
-#
-# Empty list when running serially: registerDoSEQ() ignores .options.snow
-# entirely, so the serial path keeps ticking the bar from inside the loop body
-# and the two mechanisms never both run on the same loop.
-progressOption <- function(pb, cl) {
-  if (is.null(cl)) return(list())
-  list(progress = function(n) setTxtProgressBar(pb, n))
+  parallel::makeCluster(ncores, outfile = "")
 }
 
 # Stop a parallel cluster if it is still running.
 # Intended for on.exit(), so that workers are released even when an error
-# interrupts a foreach loop. Without that, the socket connections leak and R
+# interrupts a parallel run. Without that, the socket connections leak and R
 # reports "closing unused connections" warnings later (issue #50).
 # Callers set their cluster variable to NULL after a normal stopCluster(), which
 # turns the registered on.exit() call into a no-op.
@@ -79,3 +57,47 @@ stopClusterSafely <- function(cl) {
   }
   invisible(NULL)
 }
+
+# fun(task, shared) for every task; the results in task order. `fun` has to be a
+# package function: a closure would take its whole calling frame, noise basis
+# included, to every worker (#405).
+#
+# The parent ticks the bar, because a tick in a worker reaches nobody (#178). It
+# can do so only between calls, so the tasks go out in batches: four per worker
+# keeps the bar moving while few workers wait for the last task of a batch.
+mapTasks <- function(cl, pb, fun, tasks, shared) {
+  results <- vector('list', length(tasks))
+  if (is.null(cl)) {
+    for (i in seq_along(tasks)) {
+      results[i] <- list(fun(tasks[[i]], shared))
+      setTxtProgressBar(pb, i)
+    }
+    return(results)
+  }
+
+  # Separate from the next call, which would otherwise load rcicr while its data
+  # is being read, one worker after the other.
+  parallel::clusterEvalQ(cl, {
+    loadNamespace('rcicr')
+    NULL
+  })
+  parallel::clusterCall(cl, setWorkerShared, shared)
+  for (batch in split(seq_along(tasks), ceiling(seq_along(tasks) / (4 * length(cl))))) {
+    results[batch] <- parallel::clusterApplyLB(cl, tasks[batch], runWorkerTask, task_fun = fun)
+    tickProgress(pb, max(batch))
+  }
+  return(results)
+}
+
+# Its own function so that a test can interrupt a parallel run between batches.
+tickProgress <- function(pb, done) setTxtProgressBar(pb, done)
+
+# What a worker process keeps between tasks.
+worker <- new.env(parent = emptyenv())
+
+setWorkerShared <- function(shared) {
+  worker$shared <- shared
+  return(NULL)
+}
+
+runWorkerTask <- function(task, task_fun) task_fun(task, worker$shared)

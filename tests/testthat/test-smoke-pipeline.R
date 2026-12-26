@@ -58,8 +58,8 @@ test_that("the .Rdata records the rcicr version that actually wrote it", {
 })
 
 test_that("the progress bar advances even when returning a data frame", {
-  # Issue #82. The return that hands back the trial's noise exits the whole
-  # foreach body, so it used to jump straight past setTxtProgressBar() and the
+  # Issue #82. The return that hands back the trial's noise exited the whole
+  # loop body, so it used to jump straight past setTxtProgressBar() and the
   # bar stayed at zero for the entire run -- on exactly the path that takes
   # longest to sit through, since generateReferenceDistribution2IFC() uses it.
   tmp <- withr::local_tempdir()

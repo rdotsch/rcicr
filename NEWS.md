@@ -8,6 +8,10 @@
 
 - **The batch functions now give a clear error when no row has a value in the `by` column.** This includes an empty table. They stopped with "must have 'max' > 'min'".
 
+## Other changes
+
+- **rcicr no longer needs `foreach` and `doSNOW`**, nor `snow` and `iterators`, which came with them. The parallel loops now use the parallel package that comes with R. All results are identical. With several cores the progress bar now moves after every four tasks per core, so with few participants it can go from 0 to 100% at once.
+
 # rcicr 1.7.0 (2026-12-25)
 
 ## Reproducibility impact
