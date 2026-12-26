@@ -52,14 +52,8 @@ computeZmapTTest <- function(ci, params, responses, p, pid_cis, img_size,
       on.exit(stopClusterSafely(cl), add = TRUE)
     }
 
-    noiseimages <- foreach::foreach(obs = 1:n_observations, .combine = 'c',
-      .packages = 'rcicr',
-      .options.snow = progressOption(pb, cl)
-    ) %dopar% {
-      noiseimage <- generateNoiseImage(weightedparameters[obs, ], p)
-      if (is.null(cl)) setTxtProgressBar(pb, obs)
-      return(noiseimage)
-    }
+    noiseimages <- unlist(mapTasks(cl, pb, noiseTask, seq_len(n_observations),
+                                   list(params = weightedparameters, p = p)))
     if (!is.null(cl)) {
       parallel::stopCluster(cl)
     }
@@ -76,3 +70,6 @@ computeZmapTTest <- function(ci, params, responses, p, pid_cis, img_size,
 
   return(sign(ci) * abs(qnorm(pmap / 2)))
 }
+
+# One row's noise image, as mapTasks() calls it.
+noiseTask <- function(row, shared) as.vector(generateNoiseImage(shared$params[row, ], shared$p))

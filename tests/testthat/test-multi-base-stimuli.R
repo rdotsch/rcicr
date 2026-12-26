@@ -1,11 +1,11 @@
 # Stimulus writing across several base images.
 #
-# generateStimuli2IFC() loops over base faces inside its per-trial foreach body;
+# generateStimuli2IFC() loops over base faces inside its per-trial task;
 # these pin what that loop must produce for every base image, and what it must
 # not recompute when nothing is written.
 
 test_that("generateStimuli2IFC writes every base image's stimuli when returning a data frame", {
-  # Issue #302. The returned noise used to leave the foreach body from inside
+  # Issue #302. The returned noise used to leave the loop body from inside
   # the loop over base faces, so every base after the first was skipped and the
   # stimulus set was silently incomplete.
   for (shared in c(TRUE, FALSE)) {

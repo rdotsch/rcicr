@@ -141,7 +141,7 @@ Three rules about this package rather than about R:
 | `R/ci-inputs.R` | arguments to a parameter matrix: `coerceTrialVectors()`, `selectBaseImage()`, `aggregateResponses()`, `selectStimulusParams()` |
 | `R/ci-compute.R` | `computeParticipantCIs()`: one CI per participant, plus their average |
 | `R/zmap-compute.R` | `computeZmapQuick()`, `computeZmapTTest()` |
-| `R/parallel.R` | the `foreach` backend: `default_ncores()`, `startBackend()`, `progressOption()`, `stopClusterSafely()` |
+| `R/parallel.R` | running tasks serially or on a cluster: `default_ncores()`, `startBackend()`, `mapTasks()`, `stopClusterSafely()` |
 
 The mask helpers are in `R/generateCI.R` because `plotZmap()` masks a z-map the same way.
 

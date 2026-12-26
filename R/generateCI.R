@@ -44,8 +44,6 @@
 #' @export
 #' @import png
 #' @import parallel
-#' @import doSNOW
-#' @import foreach
 #' @importFrom stats aggregate t.test qnorm
 #' @importFrom spatstat.geom as.im
 #' @importFrom spatstat.explore blur
@@ -133,8 +131,8 @@ generateCI <- function(stimuli, responses, baseimage, rdata, participants = NA,
     ))
   }
 
-  # Bound even when absent: foreach::getexports() get()s every free variable of
-  # the %dopar% body, including targetpath in a branch that cannot run (#235).
+  # Bound even when absent: computeParticipantCIs() passes it on to its tasks,
+  # which read it only when they write (#235).
   # Below the missing() checks, which stop being reliable once it is assigned.
   targetpath <- if (missing(targetpath)) NULL else targetpath
 

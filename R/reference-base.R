@@ -137,13 +137,8 @@ referenceNoise <- function(source, baseimage, ncores, reference_stimuli = NULL, 
   on.exit(close(pb), add = TRUE)
   cl <- startBackend(ncores, n_trials)
   on.exit(stopClusterSafely(cl), add = TRUE)
-  noise <- foreach::foreach(trial = seq_len(n_trials), .combine = 'cbind',
-    .packages = 'rcicr', .options.snow = progressOption(pb, cl)
-  ) %dopar% {
-    if (is.null(cl)) setTxtProgressBar(pb, trial)
-    as.vector(generateNoiseImage(params[trial, ], p))
-  }
-  noise <- matrix(noise, ncol = n_trials)
+  noise <- mapTasks(cl, pb, noiseTask, seq_len(n_trials), list(params = params, p = p))
+  noise <- matrix(unlist(noise), ncol = n_trials)
   if (is.null(masked)) noise else noise[!masked, , drop = FALSE]
 }
 

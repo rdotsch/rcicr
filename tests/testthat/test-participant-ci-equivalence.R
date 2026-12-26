@@ -4,7 +4,7 @@
 # says "identical stimuli and CIs" and a comment says it checks the CI "since
 # generateCI() has its own parallel loop", but its two generateCI() calls set
 # neither n_cores nor participants, so they take the single-shot
-# generateCINoise() path, which has no foreach loop in it at all. The ncores
+# generateCINoise() path, which has no parallel loop in it at all. The ncores
 # variation there reaches generateStimuli2IFC() only.
 
 test_that("the participant loop gives identical CIs on one core and two", {
