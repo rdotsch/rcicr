@@ -44,6 +44,11 @@
 <ul><li>
 <strong>The batch functions now give a clear error when no row has a value in the <code>by</code> column.</strong> This includes an empty table. They stopped with “must have ‘max’ &gt; ‘min’”.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<ul><li>
+<strong>rcicr no longer needs <code>foreach</code> and <code>doSNOW</code></strong>, nor <code>snow</code> and <code>iterators</code>, which came with them. The parallel loops now use the parallel package that comes with R. All results are identical. With several cores the progress bar now moves after every four tasks per core, so with few participants it can go from 0 to 100% at once.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.7.0" id="rcicr-170-2026-12-25">rcicr 1.7.0 (2026-12-25)<a class="anchor" aria-label="anchor" href="#rcicr-170-2026-12-25"></a></h2>

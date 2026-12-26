@@ -43,7 +43,7 @@ rdata_file <- list.files(stimulus_path, pattern = "\\.Rdata$", full.names = TRUE
 ``` r
 
 basename(rdata_file)
-#> [1] "rcic_seed_1_time_Dec_26_2026_08_20.Rdata"
+#> [1] "rcic_seed_1_time_Dec_26_2026_08_46.Rdata"
 stored <- new.env()
 load(rdata_file, envir = stored)
 ls(stored)

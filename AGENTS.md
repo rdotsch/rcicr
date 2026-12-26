@@ -46,9 +46,7 @@ applies, run from the package root. Two things are *not* standard:
 - [`generateStimuli2IFC()`](https://rdotsch.github.io/rcicr/reference/generateStimuli2IFC.md)
   starts parallel workers via
   [`parallel::makeCluster()`](https://rdrr.io/r/parallel/makeCluster.html),
-  and each worker runs
-  [`library(rcicr)`](https://rdotsch.github.io/rcicr/)
-  (`.packages='rcicr'` in its `foreach` call). Any test or script that
+  and each worker loads rcicr from the library. Any test or script that
   calls it needs the package **installed** (`devtools::install()`); with
   only `load_all()`, workers fail with “there is no package called
   ‘rcicr’”.
@@ -338,17 +336,17 @@ would drift.
   [`utils::globalVariables()`](https://rdrr.io/r/utils/globalVariables.html)
   for names that only exist at run time, after
   [`load()`](https://rdrr.io/r/base/load.html)-ing an `.Rdata` file
-  (e.g. `base_faces`, `stimuli_params`, `p`, `seed`) or inside `foreach`
-  loops (`obs`). Add new ones there to avoid `R CMD check` NOTEs.
+  (e.g. `base_faces`, `stimuli_params`, `p`, `seed`). Add new ones there
+  to avoid `R CMD check` NOTEs.
 - **[`load()`](https://rdrr.io/r/base/load.html) assigns into the
   calling function’s frame**, so a field in the `.Rdata` file can
   silently replace a function argument of the same name. Every
   [`load()`](https://rdrr.io/r/base/load.html) site keeps copies of its
   arguments across the call; preserve that when adding an argument or an
   `.Rdata` field.
-- Parallelism uses base `parallel` plus `doSNOW`/`foreach`, not newer
-  alternatives such as `future`. Match that pattern in new parallel
-  code, and remember that workers need `.packages='rcicr'` on `foreach`
-  calls. Tick progress bars from the parent with
-  `.options.snow = progressOption(pb, cl)`; a tick inside the loop body
-  only updates a worker’s private copy.
+- Parallelism uses `parallel` alone, through `mapTasks()` in
+  `R/parallel.R`; do not add `foreach` or `future`. A task is a package
+  function `fun(task, shared)`, never a closure: a closure takes its
+  calling frame, noise basis included, to every worker. `mapTasks()`
+  ticks the progress bar from the parent; a tick inside a task only
+  updates a worker’s private copy.
